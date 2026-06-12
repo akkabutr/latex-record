@@ -403,21 +403,29 @@
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_bYwQBOMy-SwG_8okjieFHAndFck46qgbnq1nzefdaf9aXbTMFIlsALsk1-aQNo0W/exec';
 let records = [];
 
+// ตัดทศนิยมที่ตำแหน่งที่ 3 เป็นต้นไป โดยไม่ปัดเศษ
+function trunc2(num){
+  return Math.floor(num * 100) / 100;
+}
+function fmt2(num){
+  return trunc2(num).toFixed(2);
+}
+
 function calculate(){
   const weightIn = parseFloat(document.getElementById('weightIn').value) || 0;
   const weightOut = parseFloat(document.getElementById('weightOut').value) || 0;
   const drc = parseFloat(document.getElementById('drc').value) || 0;
   const price = parseFloat(document.getElementById('price').value) || 0;
 
-  const weight = Math.max(weightIn - weightOut, 0);
-  document.getElementById('weight').value = weight ? weight.toFixed(2) : '';
+  const weight = trunc2(Math.max(weightIn - weightOut, 0));
+  document.getElementById('weight').value = weight ? fmt2(weight) : '';
 
-  const dryRubber = weight * (drc / 100);
-  const total = dryRubber * price;
+  const dryRubber = trunc2(weight * (drc / 100));
+  const total = trunc2(dryRubber * price);
 
-  document.getElementById('outWeight').textContent = weight.toFixed(2) + ' กก.';
-  document.getElementById('outDry').textContent = dryRubber.toFixed(2) + ' กก.';
-  document.getElementById('outTotal').textContent = total.toFixed(2) + ' บาท';
+  document.getElementById('outWeight').textContent = fmt2(weight) + ' กก.';
+  document.getElementById('outDry').textContent = fmt2(dryRubber) + ' กก.';
+  document.getElementById('outTotal').textContent = fmt2(total) + ' บาท';
 
   return {weightIn, weightOut, weight, drc, price, dryRubber, total};
 }
@@ -471,9 +479,9 @@ function renderHistory(){
   }
   list.innerHTML = records.map(r => `
     <div class="history-item">
-      <span class="pay">${r.total.toFixed(2)} บาท</span>
+      <span class="pay">${fmt2(r.total)} บาท</span>
       <div class="name">${r.customer} <span style="color:#9a8c78;font-weight:400;">(${r.factory})</span></div>
-      <div class="meta">น้ำหนักขาเข้า ${r.weightIn.toFixed(2)} - ขาออก ${r.weightOut.toFixed(2)} = น้ำยาง ${r.weight.toFixed(2)} กก. · DRC ${r.drc}% · ยางแห้ง ${r.dryRubber.toFixed(2)} กก. · ${r.price} บาท/กก. · ${r.time}</div>
+      <div class="meta">น้ำหนักขาเข้า ${fmt2(r.weightIn)} - ขาออก ${fmt2(r.weightOut)} = น้ำยาง ${fmt2(r.weight)} กก. · DRC ${r.drc}% · ยางแห้ง ${fmt2(r.dryRubber)} กก. · ${r.price} บาท/กก. · ${r.time}</div>
     </div>
   `).join('');
 }
@@ -482,13 +490,13 @@ function renderReceipt(r){
   document.getElementById('rFactory').textContent = r.factory;
   document.getElementById('rTime').textContent = r.time;
   document.getElementById('rCustomer').textContent = r.customer;
-  document.getElementById('rWeightIn').textContent = r.weightIn.toFixed(2) + ' กก.';
-  document.getElementById('rWeightOut').textContent = r.weightOut.toFixed(2) + ' กก.';
-  document.getElementById('rWeight').textContent = r.weight.toFixed(2) + ' กก.';
+  document.getElementById('rWeightIn').textContent = fmt2(r.weightIn) + ' กก.';
+  document.getElementById('rWeightOut').textContent = fmt2(r.weightOut) + ' กก.';
+  document.getElementById('rWeight').textContent = fmt2(r.weight) + ' กก.';
   document.getElementById('rDrc').textContent = r.drc + ' %';
-  document.getElementById('rDry').textContent = r.dryRubber.toFixed(2) + ' กก.';
-  document.getElementById('rPrice').textContent = r.price.toFixed(2) + ' บาท/กก.';
-  document.getElementById('rTotal').textContent = r.total.toFixed(2) + ' บาท';
+  document.getElementById('rDry').textContent = fmt2(r.dryRubber) + ' กก.';
+  document.getElementById('rPrice').textContent = fmt2(r.price) + ' บาท/กก.';
+  document.getElementById('rTotal').textContent = fmt2(r.total) + ' บาท';
 
   const receipt = document.getElementById('receipt');
   receipt.classList.add('show');
