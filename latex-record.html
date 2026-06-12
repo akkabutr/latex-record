@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บันทึกการซื้อน้ำยางพารา</title>
+<style>
+  :root{
+    --bark:#3e2f23;
+    --latex:#f5efe3;
+    --rubber:#8a5a3c;
+    --accent:#c97b3e;
+    --leaf:#5c7a4f;
+    --ink:#2a201a;
+    --line:#d9cdb9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI', Tahoma, sans-serif;
+    background:var(--latex);
+    color:var(--ink);
+    min-height:100vh;
+    padding:24px;
+    display:flex;
+    justify-content:center;
+  }
+  .sheet{
+    width:100%;
+    max-width:480px;
+  }
+  header{
+    border-bottom:3px solid var(--rubber);
+    padding-bottom:16px;
+    margin-bottom:20px;
+  }
+  header h1{
+    font-size:1.5rem;
+    color:var(--bark);
+    letter-spacing:0.5px;
+  }
+  header p{
+    font-size:0.85rem;
+    color:var(--rubber);
+    margin-top:4px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:16px;
+  }
+  label{
+    display:block;
+    font-size:0.85rem;
+    font-weight:600;
+    color:var(--bark);
+    margin-bottom:6px;
+  }
+  .field{
+    margin-bottom:16px;
+  }
+  input, select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:1rem;
+    background:#fdfbf7;
+  }
+  input:focus, select:focus{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+    border-color:var(--accent);
+  }
+  .unit{
+    font-size:0.75rem;
+    color:#9a8c78;
+    margin-top:4px;
+  }
+  .result-card{
+    background:var(--bark);
+    color:var(--latex);
+    border-radius:10px;
+    padding:20px;
+  }
+  .result-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:8px 0;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .result-row:last-child{
+    border-bottom:none;
+    padding-top:14px;
+  }
+  .result-row .label{
+    font-size:0.85rem;
+    color:#cfc3ae;
+  }
+  .result-row .value{
+    font-size:1.1rem;
+    font-weight:600;
+  }
+  .result-row.total .value{
+    font-size:1.6rem;
+    color:var(--accent);
+  }
+  .result-row.total .label{
+    font-size:0.95rem;
+    color:var(--latex);
+    font-weight:600;
+  }
+  button{
+    width:100%;
+    padding:12px;
+    background:var(--leaf);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    font-size:1rem;
+    font-weight:600;
+    cursor:pointer;
+    margin-bottom:10px;
+  }
+  button:hover{
+    background:#4d6841;
+  }
+  button.secondary{
+    background:transparent;
+    color:var(--rubber);
+    border:1px solid var(--rubber);
+  }
+  button.secondary:hover{
+    background:#f3e8da;
+  }
+  .history{
+    margin-top:20px;
+  }
+  .history h2{
+    font-size:1rem;
+    color:var(--bark);
+    margin-bottom:10px;
+  }
+  .history-item{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 14px;
+    margin-bottom:8px;
+    font-size:0.85rem;
+  }
+  .history-item .name{
+    font-weight:700;
+    color:var(--bark);
+  }
+  .history-item .meta{
+    color:#9a8c78;
+    margin-top:2px;
+  }
+  .history-item .pay{
+    color:var(--rubber);
+    font-weight:700;
+    float:right;
+  }
+  .empty{
+    text-align:center;
+    color:#bdaf99;
+    font-size:0.85rem;
+    padding:20px;
+  }
+  .receipt{
+    margin-top:24px;
+    background:#fffdf9;
+    border:2px dashed var(--rubber);
+    border-radius:10px;
+    padding:22px;
+    display:none;
+  }
+  .receipt.show{
+    display:block;
+  }
+  .receipt-header{
+    text-align:center;
+    border-bottom:2px solid var(--bark);
+    padding-bottom:12px;
+    margin-bottom:14px;
+  }
+  .receipt-header .factory{
+    font-size:1.1rem;
+    font-weight:700;
+    color:var(--bark);
+  }
+  .receipt-header .title{
+    font-size:0.8rem;
+    color:var(--rubber);
+    margin-top:2px;
+    letter-spacing:1px;
+  }
+  .receipt-row{
+    display:flex;
+    justify-content:space-between;
+    padding:6px 0;
+    font-size:0.9rem;
+    color:var(--ink);
+  }
+  .receipt-row .rlabel{
+    color:#9a8c78;
+  }
+  .receipt-row .rvalue{
+    font-weight:600;
+    text-align:right;
+  }
+  .receipt-divider{
+    border-top:1px dashed var(--line);
+    margin:10px 0;
+  }
+  .receipt-total{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding-top:10px;
+    margin-top:6px;
+    border-top:2px solid var(--bark);
+  }
+  .receipt-total .rlabel{
+    font-size:1rem;
+    font-weight:700;
+    color:var(--bark);
+  }
+  .receipt-total .rvalue{
+    font-size:1.6rem;
+    font-weight:800;
+    color:var(--accent);
+  }
+  .receipt-footer{
+    text-align:center;
+    font-size:0.75rem;
+    color:#bdaf99;
+    margin-top:16px;
+  }
+  .sync-status{
+    text-align:center;
+    font-size:0.85rem;
+    padding:8px;
+    border-radius:6px;
+    margin-bottom:16px;
+    min-height:0;
+    display:none;
+  }
+  .sync-status.pending,
+  .sync-status.success,
+  .sync-status.error{
+    display:block;
+  }
+  .sync-status.pending{
+    background:#fdf3e3;
+    color:var(--rubber);
+  }
+  .sync-status.success{
+    background:#e8f0e3;
+    color:var(--leaf);
+  }
+  .sync-status.error{
+    background:#fbe5e0;
+    color:#b3402d;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>บันทึกการซื้อน้ำยางพารา</h1>
+    <p>คำนวณยางแห้ง (DRC) และยอดเงินที่ต้องจ่ายให้ลูกค้า</p>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="factory">โรงงานที่รับน้ำยาง</label>
+      <select id="factory">
+        <option value="">-- เลือกโรงงาน --</option>
+        <option value="โรงรมยางหนองกบ">โรงรมยางหนองกบ</option>
+        <option value="โรงรมยางป่าไม้">โรงรมยางป่าไม้</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="customer">ชื่อลูกค้า</label>
+      <input type="text" id="customer" placeholder="เช่น นายสมชาย ใจดี">
+    </div>
+
+    <div class="field">
+      <label for="weightIn">น้ำหนักขาเข้า (รวมน้ำยาง)</label>
+      <input type="number" id="weightIn" placeholder="0" min="0" step="0.01">
+      <div class="unit">หน่วย: กิโลกรัม</div>
+    </div>
+
+    <div class="field">
+      <label for="weightOut">น้ำหนักขาออก (รถเปล่า)</label>
+      <input type="number" id="weightOut" placeholder="0" min="0" step="0.01">
+      <div class="unit">หน่วย: กิโลกรัม</div>
+    </div>
+
+    <div class="field">
+      <label for="weight">ปริมาณน้ำยางพารา (คำนวณอัตโนมัติ)</label>
+      <input type="number" id="weight" placeholder="0" min="0" step="0.01" readonly style="background:#f0ebe1;color:#9a8c78;">
+      <div class="unit">หน่วย: กิโลกรัม (= น้ำหนักเข้า − น้ำหนักออก)</div>
+    </div>
+
+    <div class="field">
+      <label for="drc">ค่า DRC (เปอร์เซ็นต์ยางแห้ง)</label>
+      <input type="number" id="drc" placeholder="0" min="0" max="100" step="0.1">
+      <div class="unit">หน่วย: %</div>
+    </div>
+
+    <div class="field">
+      <label for="price">ราคาต่อกิโลกรัม (ยางแห้ง)</label>
+      <input type="number" id="price" placeholder="0" min="0" step="0.01">
+      <div class="unit">หน่วย: บาท/กก.</div>
+    </div>
+
+    <button onclick="calculate()">คำนวณ</button>
+    <button class="secondary" onclick="saveRecord()">บันทึกรายการ</button>
+  </div>
+
+  <div id="syncStatus" class="sync-status"></div>
+
+  <div class="result-card">
+    <div class="result-row">
+      <span class="label">น้ำหนักน้ำยางรวม</span>
+      <span class="value" id="outWeight">0.00 กก.</span>
+    </div>
+    <div class="result-row">
+      <span class="label">ปริมาณยางแห้ง (DRY RUBBER)</span>
+      <span class="value" id="outDry">0.00 กก.</span>
+    </div>
+    <div class="result-row total">
+      <span class="label">เงินที่ต้องจ่าย</span>
+      <span class="value" id="outTotal">0.00 บาท</span>
+    </div>
+  </div>
+
+  <div class="history">
+    <h2>รายการที่บันทึก</h2>
+    <div id="historyList">
+      <div class="empty">ยังไม่มีรายการบันทึก</div>
+    </div>
+  </div>
+
+  <div class="receipt" id="receipt">
+    <div class="receipt-header">
+      <div class="factory" id="rFactory">-</div>
+      <div class="title">ใบสรุปการรับซื้อน้ำยางพารา</div>
+    </div>
+
+    <div class="receipt-row">
+      <span class="rlabel">วันเวลา</span>
+      <span class="rvalue" id="rTime">-</span>
+    </div>
+    <div class="receipt-row">
+      <span class="rlabel">ชื่อลูกค้า</span>
+      <span class="rvalue" id="rCustomer">-</span>
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <div class="receipt-row">
+      <span class="rlabel">น้ำหนักขาเข้า</span>
+      <span class="rvalue" id="rWeightIn">0.00 กก.</span>
+    </div>
+    <div class="receipt-row">
+      <span class="rlabel">น้ำหนักขาออก</span>
+      <span class="rvalue" id="rWeightOut">0.00 กก.</span>
+    </div>
+    <div class="receipt-row">
+      <span class="rlabel">ปริมาณน้ำยางพารา</span>
+      <span class="rvalue" id="rWeight">0.00 กก.</span>
+    </div>
+    <div class="receipt-row">
+      <span class="rlabel">ค่า DRC</span>
+      <span class="rvalue" id="rDrc">0 %</span>
+    </div>
+    <div class="receipt-row">
+      <span class="rlabel">ปริมาณยางแห้ง</span>
+      <span class="rvalue" id="rDry">0.00 กก.</span>
+    </div>
+    <div class="receipt-row">
+      <span class="rlabel">ราคาต่อกิโลกรัม</span>
+      <span class="rvalue" id="rPrice">0.00 บาท</span>
+    </div>
+
+    <div class="receipt-total">
+      <span class="rlabel">เงินที่ต้องจ่าย</span>
+      <span class="rvalue" id="rTotal">0.00 บาท</span>
+    </div>
+
+    <div class="receipt-footer">บันทึกหน้าจอนี้เพื่อส่งให้ลูกค้า</div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_bYwQBOMy-SwG_8okjieFHAndFck46qgbnq1nzefdaf9aXbTMFIlsALsk1-aQNo0W/exec';
+let records = [];
+
+function calculate(){
+  const weightIn = parseFloat(document.getElementById('weightIn').value) || 0;
+  const weightOut = parseFloat(document.getElementById('weightOut').value) || 0;
+  const drc = parseFloat(document.getElementById('drc').value) || 0;
+  const price = parseFloat(document.getElementById('price').value) || 0;
+
+  const weight = Math.max(weightIn - weightOut, 0);
+  document.getElementById('weight').value = weight ? weight.toFixed(2) : '';
+
+  const dryRubber = weight * (drc / 100);
+  const total = dryRubber * price;
+
+  document.getElementById('outWeight').textContent = weight.toFixed(2) + ' กก.';
+  document.getElementById('outDry').textContent = dryRubber.toFixed(2) + ' กก.';
+  document.getElementById('outTotal').textContent = total.toFixed(2) + ' บาท';
+
+  return {weightIn, weightOut, weight, drc, price, dryRubber, total};
+}
+
+function saveRecord(){
+  const factory = document.getElementById('factory').value;
+  const customer = document.getElementById('customer').value.trim();
+  if(!factory){
+    alert('กรุณาเลือกโรงงานที่รับน้ำยาง');
+    return;
+  }
+  if(!customer){
+    alert('กรุณากรอกชื่อลูกค้า');
+    return;
+  }
+  const data = calculate();
+  if(data.weight <= 0){
+    alert('กรุณากรอกปริมาณน้ำยางพารา');
+    return;
+  }
+
+  records.unshift({
+    factory,
+    customer,
+    ...data,
+    time: new Date().toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short'})
+  });
+
+  renderHistory();
+  renderReceipt(records[0]);
+  sendToSheet(records[0]);
+
+  // reset inputs for next entry
+  document.getElementById('factory').value = '';
+  document.getElementById('customer').value = '';
+  document.getElementById('weightIn').value = '';
+  document.getElementById('weightOut').value = '';
+  document.getElementById('weight').value = '';
+  document.getElementById('drc').value = '';
+  document.getElementById('price').value = '';
+  document.getElementById('outWeight').textContent = '0.00 กก.';
+  document.getElementById('outDry').textContent = '0.00 กก.';
+  document.getElementById('outTotal').textContent = '0.00 บาท';
+}
+
+function renderHistory(){
+  const list = document.getElementById('historyList');
+  if(records.length === 0){
+    list.innerHTML = '<div class="empty">ยังไม่มีรายการบันทึก</div>';
+    return;
+  }
+  list.innerHTML = records.map(r => `
+    <div class="history-item">
+      <span class="pay">${r.total.toFixed(2)} บาท</span>
+      <div class="name">${r.customer} <span style="color:#9a8c78;font-weight:400;">(${r.factory})</span></div>
+      <div class="meta">น้ำหนักขาเข้า ${r.weightIn.toFixed(2)} - ขาออก ${r.weightOut.toFixed(2)} = น้ำยาง ${r.weight.toFixed(2)} กก. · DRC ${r.drc}% · ยางแห้ง ${r.dryRubber.toFixed(2)} กก. · ${r.price} บาท/กก. · ${r.time}</div>
+    </div>
+  `).join('');
+}
+
+function renderReceipt(r){
+  document.getElementById('rFactory').textContent = r.factory;
+  document.getElementById('rTime').textContent = r.time;
+  document.getElementById('rCustomer').textContent = r.customer;
+  document.getElementById('rWeightIn').textContent = r.weightIn.toFixed(2) + ' กก.';
+  document.getElementById('rWeightOut').textContent = r.weightOut.toFixed(2) + ' กก.';
+  document.getElementById('rWeight').textContent = r.weight.toFixed(2) + ' กก.';
+  document.getElementById('rDrc').textContent = r.drc + ' %';
+  document.getElementById('rDry').textContent = r.dryRubber.toFixed(2) + ' กก.';
+  document.getElementById('rPrice').textContent = r.price.toFixed(2) + ' บาท/กก.';
+  document.getElementById('rTotal').textContent = r.total.toFixed(2) + ' บาท';
+
+  const receipt = document.getElementById('receipt');
+  receipt.classList.add('show');
+  receipt.scrollIntoView({behavior:'smooth', block:'end'});
+}
+
+function sendToSheet(r){
+  const status = document.getElementById('syncStatus');
+  status.textContent = 'กำลังบันทึกลง Google Sheet...';
+  status.className = 'sync-status pending';
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({
+      factory: r.factory,
+      time: r.time,
+      customer: r.customer,
+      weight: r.weight,
+      dryRubber: r.dryRubber,
+      total: r.total
+    })
+  })
+  .then(() => {
+    status.textContent = '✓ บันทึกลง Google Sheet สำเร็จ';
+    status.className = 'sync-status success';
+  })
+  .catch(() => {
+    status.textContent = '✗ บันทึกลง Google Sheet ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต)';
+    status.className = 'sync-status error';
+  });
+}
+
+['weightIn','weightOut','drc','price'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calculate);
+});
+</script>
+</body>
+</html>
